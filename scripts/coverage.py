@@ -179,15 +179,23 @@ PERL_CANDIDATES_WIN = [
 ]
 
 
+def _is_msys_perl(perl: str) -> bool:
+    """Git for Windows' perl is an MSYS build that can't open C:/ paths."""
+    return "\\git\\" in str(Path(perl)).lower()
+
+
 def find_perl() -> str | None:
     perl = shutil.which("perl")
-    if perl:
+    if sys.platform != "win32":
         return perl
-    if sys.platform == "win32":
-        for c in PERL_CANDIDATES_WIN:
-            if Path(c).exists():
-                return c
-    return None
+    # genhtml is handed native C:/... paths (see normalise_lcov), which Git's
+    # MSYS perl reports as unreadable. Git's usr/bin is often first on PATH, so
+    # prefer a native Windows perl (e.g. Strawberry) wherever one is installed.
+    native = [c for c in ([perl] if perl else []) + PERL_CANDIDATES_WIN
+              if Path(c).exists() and not _is_msys_perl(c)]
+    if native:
+        return native[0]
+    return perl or next((c for c in PERL_CANDIDATES_WIN if Path(c).exists()), None)
 
 
 # ---------------------------------------------------------------------------
