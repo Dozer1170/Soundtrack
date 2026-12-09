@@ -21,8 +21,13 @@ python3 scripts/coverage.py
 # Validate localization completeness (all locales have the same keys as Localization.en.lua)
 python3 scripts/checkLocalization.py
 
-# Regenerate default track data
-python3 scripts/generateDefaultTracks.py
+# Regenerate default track data straight from the local WoW install's CASC
+# storage (retail + Forever by default; --products to change). Needs a CascLib
+# shared library built from source — steps in scripts/casclib.py — via
+# --casclib or CASCLIB_DLL. Downloads the community listfile to
+# ~/.cache/soundtrack/ on first run. Existing tracks keep their names (event
+# assignments reference them); --export reads a wow.export folder instead.
+python3 scripts/generateDefaultTracks.py --casclib path/to/libCascLib.dll
 
 # Build the distributable zip
 python3 scripts/package.py
