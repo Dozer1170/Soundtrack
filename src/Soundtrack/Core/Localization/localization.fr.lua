@@ -129,6 +129,7 @@ local function RegisterGeneralStrings()
 	SOUNDTRACK_MOUNT_GROUND = "Joueur/Monture"
 	SOUNDTRACK_STEALTHED = "Statut/Camouflage"
 	SOUNDTRACK_SWIMMING = "Statut/Nage"
+	SOUNDTRACK_AFK = "Statut/AFK"
 	-- Added 1/17/2011
 	SOUNDTRACK_CINEMATIC = "Statut/Cinematique"
 

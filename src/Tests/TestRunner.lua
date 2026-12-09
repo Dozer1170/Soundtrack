@@ -388,6 +388,7 @@ local function SetWoWGlobals()
   _G.IsStealthed = function() return false end
   _G.IsFlyableArea = function() return false end
   _G.IsSwimming = function() return false end
+  _G.UnitIsAFK = function() return false end
   _G.HasFullControl = function() return true end
   _G.UnitInVehicle = function() return false end
   _G.GetNumGroupMembers = function() return 0 end

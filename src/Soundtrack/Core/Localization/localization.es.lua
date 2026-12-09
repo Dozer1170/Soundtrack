@@ -133,6 +133,7 @@ local function RegisterGeneralStrings()
 	SOUNDTRACK_MOUNT_GROUND = "Estatus/Montura suelo"
 	SOUNDTRACK_STEALTHED = "Estatus/Sigilo"
 	SOUNDTRACK_SWIMMING = "Estatus/Natacion"
+	SOUNDTRACK_AFK = "Estatus/AFK"
 	-- Added 1/17/2011
 	SOUNDTRACK_CINEMATIC = "Estatus/Cinematografico"
 

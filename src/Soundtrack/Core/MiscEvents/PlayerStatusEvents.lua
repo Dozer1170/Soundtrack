@@ -21,6 +21,7 @@ PlayerStatus.WasAtTrainer = false
 
 PlayerStatus.WasStealthed = false
 PlayerStatus.WasSwimming = false
+PlayerStatus.WasAFK = false
 PlayerStatus.WasInCinematic = false
 PlayerStatus.WasInParty = false
 PlayerStatus.WasInRaid = false
@@ -64,6 +65,21 @@ local function OnSwimmingEvent()
 	elseif not PlayerStatus.WasSwimming and IsSwimming() then
 		Soundtrack.Misc.PlayEvent(SOUNDTRACK_SWIMMING)
 		PlayerStatus.WasSwimming = true
+	end
+end
+
+-- PLAYER_FLAGS_CHANGED fires for every group member's flag changes, not just
+-- the player's, so only act when the player's own AFK state flips.
+local function OnAFKEvent()
+	local isAFK = UnitIsAFK("player") and true or false
+	if isAFK == PlayerStatus.WasAFK then
+		return
+	end
+	PlayerStatus.WasAFK = isAFK
+	if isAFK then
+		Soundtrack.Misc.PlayEvent(SOUNDTRACK_AFK)
+	else
+		Soundtrack.Misc.StopEvent(SOUNDTRACK_AFK)
 	end
 end
 
@@ -198,6 +214,16 @@ function Soundtrack.PlayerStatusEvents.Register()
 		ST_STATUS_LVL,
 		true,
 		OnSwimmingEvent,
+		false
+	)
+
+	Soundtrack.Misc.RegisterEventScript( -- AFK
+		SoundtrackMiscDUMMY,
+		SOUNDTRACK_AFK,
+		"PLAYER_FLAGS_CHANGED",
+		ST_STATUS_LVL,
+		true,
+		OnAFKEvent,
 		false
 	)
 

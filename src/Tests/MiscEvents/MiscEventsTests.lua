@@ -482,6 +482,32 @@ function Tests:PlayerStatusEvents_Swimming_TogglesPlayAndStop()
   AreEqual(SOUNDTRACK_SWIMMING, Soundtrack.Misc.StoppedEvents[#Soundtrack.Misc.StoppedEvents])
 end
 
+function Tests:PlayerStatusEvents_AFK_TogglesPlayAndStop()
+  ResetMisc()
+
+  SoundtrackAddon.db.profile.settings.EnableMiscMusic = true
+  Soundtrack.PlayerStatusEvents.Register()
+
+  Replace("UnitIsAFK", function(unit) return unit == "player" end)
+  Soundtrack.Misc.OnEvent(nil, "PLAYER_FLAGS_CHANGED", "player")
+  AreEqual(SOUNDTRACK_AFK, Soundtrack.Misc.PlayedEvents[#Soundtrack.Misc.PlayedEvents])
+
+  Replace("UnitIsAFK", function() return false end)
+  Soundtrack.Misc.OnEvent(nil, "PLAYER_FLAGS_CHANGED", "player")
+  AreEqual(SOUNDTRACK_AFK, Soundtrack.Misc.StoppedEvents[#Soundtrack.Misc.StoppedEvents])
+end
+
+function Tests:PlayerStatusEvents_AFK_IgnoresOtherUnitsFlagChanges()
+  ResetMisc()
+
+  SoundtrackAddon.db.profile.settings.EnableMiscMusic = true
+  Soundtrack.PlayerStatusEvents.Register()
+
+  Soundtrack.Misc.OnEvent(nil, "PLAYER_FLAGS_CHANGED", "party1")
+  AreEqual(0, #Soundtrack.Misc.PlayedEvents)
+  AreEqual(0, #Soundtrack.Misc.StoppedEvents)
+end
+
 function Tests:PlayerStatusEvents_AuctionHouse_TogglesPlayAndStop()
   ResetMisc()
 
