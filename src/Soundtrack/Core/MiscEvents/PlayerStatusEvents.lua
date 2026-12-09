@@ -59,10 +59,12 @@ local function OnJump()
 end
 
 local function OnSwimmingEvent()
-	if PlayerStatus.WasSwimming and not IsSwimming() then
+	-- A druid in Aquatic Form hears that form's music instead, when it has some.
+	local swimming = IsSwimming() and not Soundtrack.DruidEvents.AquaticFormOverridesSwimming()
+	if PlayerStatus.WasSwimming and not swimming then
 		Soundtrack.Misc.StopEvent(SOUNDTRACK_SWIMMING)
 		PlayerStatus.WasSwimming = false
-	elseif not PlayerStatus.WasSwimming and IsSwimming() then
+	elseif not PlayerStatus.WasSwimming and swimming then
 		Soundtrack.Misc.PlayEvent(SOUNDTRACK_SWIMMING)
 		PlayerStatus.WasSwimming = true
 	end

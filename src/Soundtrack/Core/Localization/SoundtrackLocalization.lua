@@ -51,11 +51,15 @@ function SoundtrackLocalization.RegisterDruidStrings(localizedClassName, localiz
 		SOUNDTRACK_DRUID_TIGER_DASH = tigerDashPath
 	end
 
-	local flightFormPath = SoundtrackLocalization.CreateSpellNamePath(276029, druidPath)
-	if flightFormPath then
-		SOUNDTRACK_DRUID_FLIGHT = flightFormPath
-	else
-		SOUNDTRACK_DRUID_FLIGHT = SoundtrackLocalization.CreateSpellNamePath(33943, druidPath)
+	-- CreateSpellNamePath returns "" for a spell the client doesn't have, so try
+	-- retail's Flight Form, then Classic's, then WoW Forever's.
+	SOUNDTRACK_DRUID_FLIGHT = ""
+	for _, flightFormId in ipairs({ 276029, 33943, 1230914 }) do
+		local flightFormPath = SoundtrackLocalization.CreateSpellNamePath(flightFormId, druidPath)
+		if flightFormPath ~= "" then
+			SOUNDTRACK_DRUID_FLIGHT = flightFormPath
+			break
+		end
 	end
 
 	local moonkinFormPath = SoundtrackLocalization.CreateSpellNamePath(24858, druidPath)

@@ -208,6 +208,21 @@ function Tests:DruidEvents_Register_AddsBuffEvents()
   IsTrue(Soundtrack.Misc.UpdateScripts[SOUNDTRACK_DRUID_PROWL], "druid prowl update script should be added")
 end
 
+local function SetActiveAuras(spellIds)
+  local active = {}
+  for _, spellId in ipairs(spellIds) do
+    active[spellId] = spellId
+  end
+  Replace(Soundtrack.Auras, "IsAuraActive", function(spellId)
+    return active[spellId]
+  end)
+end
+
+local function RunFormScript(eventName)
+  Soundtrack.Misc.UpdateScripts[eventName].script()
+  return Soundtrack.Misc.PlayedEvents[#Soundtrack.Misc.PlayedEvents]
+end
+
 function Tests:DruidEvents_TravelForm_PlaysCorrectEvent()
   ResetMisc()
   EnsureDruidLocalization()
@@ -215,25 +230,139 @@ function Tests:DruidEvents_TravelForm_PlaysCorrectEvent()
   Soundtrack.Misc.UpdateScripts = {}
   Soundtrack.DruidEvents.Register()
 
-  Replace(Soundtrack.Auras, "IsAuraActive", function()
-    return 783
-  end)
+  -- Retail: Travel Form takes its shape from where the druid is
+  SetActiveAuras({ 783 })
 
   Replace("IsSwimming", function() return true end)
   Replace("IsFlyableArea", function() return false end)
-
-  Soundtrack.Misc.UpdateScripts[SOUNDTRACK_DRUID_TRAVEL].script()
-  AreEqual(SOUNDTRACK_DRUID_AQUATIC, Soundtrack.Misc.PlayedEvents[#Soundtrack.Misc.PlayedEvents])
+  AreEqual(SOUNDTRACK_DRUID_AQUATIC, RunFormScript(SOUNDTRACK_DRUID_AQUATIC))
 
   Replace("IsSwimming", function() return false end)
   Replace("IsFlyableArea", function() return true end)
-
-  Soundtrack.Misc.UpdateScripts[SOUNDTRACK_DRUID_TRAVEL].script()
-  AreEqual(SOUNDTRACK_DRUID_FLIGHT, Soundtrack.Misc.PlayedEvents[#Soundtrack.Misc.PlayedEvents])
+  AreEqual(SOUNDTRACK_DRUID_FLIGHT, RunFormScript(SOUNDTRACK_DRUID_FLIGHT))
 
   Replace("IsFlyableArea", function() return false end)
-  Soundtrack.Misc.UpdateScripts[SOUNDTRACK_DRUID_TRAVEL].script()
-  AreEqual(SOUNDTRACK_DRUID_TRAVEL, Soundtrack.Misc.PlayedEvents[#Soundtrack.Misc.PlayedEvents])
+  AreEqual(SOUNDTRACK_DRUID_TRAVEL, RunFormScript(SOUNDTRACK_DRUID_TRAVEL))
+end
+
+function Tests:DruidEvents_AquaticForm_PlaysWhenOnlyAquaticHasTracks()
+  ResetMisc()
+  EnsureDruidLocalization()
+
+  SoundtrackAddon.db.profile.settings.EnableMiscMusic = true
+  Soundtrack.DruidEvents.Register()
+  local eventTable = Soundtrack.Events.GetTable(ST_MISC)
+  eventTable[SOUNDTRACK_DRUID_AQUATIC].tracks = { "dummy_track.mp3" }
+
+  -- Classic and Forever: Aquatic Form is its own form with its own aura
+  SetActiveAuras({ 1066 })
+  Replace("IsSwimming", function() return true end)
+  Soundtrack.Misc.OnUpdate()
+
+  IsTrue(ListContains(Soundtrack.Misc.PlayedEvents, SOUNDTRACK_DRUID_AQUATIC))
+end
+
+function Tests:DruidEvents_AquaticForm_StopsWhenLeavingForm()
+  ResetMisc()
+  EnsureDruidLocalization()
+
+  Soundtrack.Misc.UpdateScripts = {}
+  Soundtrack.DruidEvents.Register()
+
+  SetActiveAuras({})
+  Soundtrack.Misc.UpdateScripts[SOUNDTRACK_DRUID_AQUATIC].script()
+
+  AreEqual(SOUNDTRACK_DRUID_AQUATIC, Soundtrack.Misc.StoppedEvents[#Soundtrack.Misc.StoppedEvents])
+end
+
+function Tests:DruidEvents_RetailTravelFormAura1066_IsNotAquaticOnLand()
+  ResetMisc()
+  EnsureDruidLocalization()
+
+  Soundtrack.Misc.UpdateScripts = {}
+  Soundtrack.DruidEvents.Register()
+
+  -- Retail names 1066 "Travel Form"; with 783 up it must not mean Aquatic
+  SetActiveAuras({ 783, 1066 })
+  Replace("IsSwimming", function() return false end)
+  Replace("IsFlyableArea", function() return false end)
+
+  Soundtrack.Misc.UpdateScripts[SOUNDTRACK_DRUID_AQUATIC].script()
+  IsFalse(ListContains(Soundtrack.Misc.PlayedEvents, SOUNDTRACK_DRUID_AQUATIC))
+  AreEqual(SOUNDTRACK_DRUID_TRAVEL, RunFormScript(SOUNDTRACK_DRUID_TRAVEL))
+end
+
+function Tests:DruidEvents_ForeverFlightForm_PlaysFlight()
+  ResetMisc()
+  EnsureDruidLocalization()
+
+  Soundtrack.Misc.UpdateScripts = {}
+  Soundtrack.DruidEvents.Register()
+
+  SetActiveAuras({ 1230914 })
+  Replace("IsSwimming", function() return false end)
+
+  AreEqual(SOUNDTRACK_DRUID_FLIGHT, RunFormScript(SOUNDTRACK_DRUID_FLIGHT))
+end
+
+-- Flags, not event names: the druid names are only localized inside.
+local function SetUpSwimmingDruid(swimmingHasTracks, aquaticHasTracks)
+  ResetMisc()
+  EnsureDruidLocalization()
+
+  SoundtrackAddon.db.profile.settings.EnableMiscMusic = true
+  Soundtrack.DruidEvents.Register()
+  Soundtrack.PlayerStatusEvents.Register()
+  local eventTable = Soundtrack.Events.GetTable(ST_MISC)
+  if swimmingHasTracks then
+    eventTable[SOUNDTRACK_SWIMMING].tracks = { "dummy_track.mp3" }
+  end
+  if aquaticHasTracks then
+    eventTable[SOUNDTRACK_DRUID_AQUATIC].tracks = { "dummy_track.mp3" }
+  end
+  Replace("IsSwimming", function() return true end)
+end
+
+function Tests:DruidEvents_AquaticForm_OutranksSwimming()
+  SetUpSwimmingDruid(true, true)
+
+  SetActiveAuras({ 1066 })
+  Soundtrack.Misc.OnUpdate()
+
+  IsTrue(ListContains(Soundtrack.Misc.PlayedEvents, SOUNDTRACK_DRUID_AQUATIC))
+  IsFalse(ListContains(Soundtrack.Misc.PlayedEvents, SOUNDTRACK_SWIMMING))
+end
+
+function Tests:DruidEvents_AquaticFormWithoutTracks_KeepsSwimming()
+  SetUpSwimmingDruid(true, false)
+
+  SetActiveAuras({ 1066 })
+  Soundtrack.Misc.OnUpdate()
+
+  IsTrue(ListContains(Soundtrack.Misc.PlayedEvents, SOUNDTRACK_SWIMMING))
+end
+
+function Tests:DruidEvents_LeavingAquaticFormInWater_ResumesSwimming()
+  SetUpSwimmingDruid(true, true)
+
+  SetActiveAuras({ 1066 })
+  Soundtrack.Misc.OnUpdate()
+  IsFalse(ListContains(Soundtrack.Misc.PlayedEvents, SOUNDTRACK_SWIMMING))
+
+  SetActiveAuras({})
+  Soundtrack.Misc.OnUpdate()
+  IsTrue(ListContains(Soundtrack.Misc.PlayedEvents, SOUNDTRACK_SWIMMING))
+end
+
+function Tests:Localization_FlightForm_FallsBackToForeverSpell()
+  local names = { [1230914] = "Flight Form" }
+  Replace(SoundtrackLocalization, "GetSpellName", function(spellId)
+    return names[spellId]
+  end)
+
+  SoundtrackLocalization.RegisterDruidStrings("Druid", "Change Form")
+
+  AreEqual("Druid/Flight Form", SOUNDTRACK_DRUID_FLIGHT)
 end
 
 function Tests:DruidEvents_TravelForm_StopsWhenAuraMissing()

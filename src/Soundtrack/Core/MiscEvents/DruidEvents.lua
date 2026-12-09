@@ -1,21 +1,64 @@
 Soundtrack.DruidEvents = {}
 
-local function DruidTravelFormUpdate()
-	local buff = Soundtrack.Auras.IsAuraActive(783)
-	local canFly = IsFlyableArea()
-	local isSwimming = IsSwimming()
-	if buff == 783 then
-		if isSwimming then
-			Soundtrack.Misc.PlayEvent(SOUNDTRACK_DRUID_AQUATIC)
-		elseif canFly then
-			Soundtrack.Misc.PlayEvent(SOUNDTRACK_DRUID_FLIGHT)
-		else
-			Soundtrack.Misc.PlayEvent(SOUNDTRACK_DRUID_TRAVEL)
+local TRAVEL_FORM = 783
+-- Classic and WoW Forever have separate forms for water and air, each with its
+-- own aura; retail folds both into Travel Form and picks the shape from where
+-- the druid is. Retail reuses some of these IDs as Travel Form auras (1066 is
+-- "Travel Form" there), so they are only consulted when 783 is not active.
+local AQUATIC_FORM = 1066 -- Classic, Forever
+local FLIGHT_FORMS = {
+	33943, -- Flight Form (Classic)
+	40120, -- Swift Flight Form (Classic)
+	1230914, -- Flight Form (Forever)
+}
+
+local function IsInSeparateFlightForm()
+	for _, spellId in ipairs(FLIGHT_FORMS) do
+		if Soundtrack.Auras.IsAuraActive(spellId) then
+			return true
 		end
-	else
-		Soundtrack.Misc.StopEvent(SOUNDTRACK_DRUID_AQUATIC)
-		Soundtrack.Misc.StopEvent(SOUNDTRACK_DRUID_FLIGHT)
-		Soundtrack.Misc.StopEvent(SOUNDTRACK_DRUID_TRAVEL)
+	end
+	return false
+end
+
+-- Which of the travel-type events the druid's current form calls for, or nil.
+local function CurrentTravelFormEvent()
+	if Soundtrack.Auras.IsAuraActive(TRAVEL_FORM) then
+		if IsSwimming() then
+			return SOUNDTRACK_DRUID_AQUATIC
+		elseif IsFlyableArea() then
+			return SOUNDTRACK_DRUID_FLIGHT
+		end
+		return SOUNDTRACK_DRUID_TRAVEL
+	end
+	if Soundtrack.Auras.IsAuraActive(AQUATIC_FORM) then
+		return SOUNDTRACK_DRUID_AQUATIC
+	end
+	if IsInSeparateFlightForm() then
+		return SOUNDTRACK_DRUID_FLIGHT
+	end
+	return nil
+end
+
+-- Aquatic Form implies swimming, but Status/Swimming sits a stack level above
+-- the druid forms, so with music on both it would always drown Aquatic Form
+-- out. Swimming asks this and stands aside instead, which lets the more
+-- specific event win without moving every form above Status.
+function Soundtrack.DruidEvents.AquaticFormOverridesSwimming()
+	return CurrentTravelFormEvent() == SOUNDTRACK_DRUID_AQUATIC
+		and Soundtrack.Events.EventHasTracks(ST_MISC, SOUNDTRACK_DRUID_AQUATIC)
+end
+
+-- Misc.OnUpdate only runs an update script whose own event has tracks, so each
+-- form gets its own script: one shared script would only run when Travel Form
+-- had tracks, leaving Aquatic and Flight silent on their own.
+local function UpdateTravelFormEvent(eventName)
+	return function()
+		if CurrentTravelFormEvent() == eventName then
+			Soundtrack.Misc.PlayEvent(eventName)
+		else
+			Soundtrack.Misc.StopEvent(eventName)
+		end
 	end
 end
 
@@ -60,20 +103,20 @@ function Soundtrack.DruidEvents.Register()
 		true
 	)
 
-	Soundtrack.Misc.RegisterUpdateScript(
-		SoundtrackMiscDUMMY,
-		SOUNDTRACK_DRUID_TRAVEL,
-		ST_AURA_LVL,
-		true,
-		DruidTravelFormUpdate,
-		false
-	)
+	for _, eventName in ipairs({ SOUNDTRACK_DRUID_TRAVEL, SOUNDTRACK_DRUID_AQUATIC, SOUNDTRACK_DRUID_FLIGHT }) do
+		Soundtrack.Misc.RegisterUpdateScript(
+			SoundtrackMiscDUMMY,
+			eventName,
+			ST_AURA_LVL,
+			true,
+			UpdateTravelFormEvent(eventName),
+			false
+		)
+	end
 
 	Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID, 0, 1, false, false)
 	Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_DASH, 1850, ST_BUFF_LVL, true, false)
 	Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_CAT, 768, ST_AURA_LVL, true, false)
 	Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_BEAR, 5487, ST_AURA_LVL, true, false)
 	Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_MOONKIN, 24858, ST_AURA_LVL, true, false)
-	Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_AQUATIC, 0, ST_AURA_LVL, true, false)
-	Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_FLIGHT, 0, ST_AURA_LVL, true, false)
 end
