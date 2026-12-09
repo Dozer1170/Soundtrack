@@ -1,3 +1,10 @@
+7.2.0
+- New Status/AFK event, played while the player is flagged AFK.
+- Default tracks are now generated straight from the game's CASC storage for retail and WoW Forever, adding 749 tracks: WoW Forever's 387 (under forever\) plus Midnight and other retail music missing from the old export. 13 tracks stuck at length 0 now have their real length.
+- Fix Druid Aquatic and Flight Form music never playing unless Travel Form also had tracks, and recognise the separate Aquatic (1066) and Flight Form auras on WoW Forever and Classic.
+- Aquatic Form music now takes over from Swimming music when both have tracks.
+- Fix Flight Form showing as a blank event name on WoW Forever and Classic.
+
 7.1.1
 - Support for patch 12.1.5 (interface 120105).
 

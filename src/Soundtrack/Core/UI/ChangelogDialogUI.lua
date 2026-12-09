@@ -5,7 +5,7 @@ local CURRENT_VERSION = C_AddOns.GetAddOnMetadata("Soundtrack", "Version")
 -- The release the notes below were written for. scripts/package.py refuses to
 -- publish when this is not the version being uploaded, so a version bump cannot
 -- ship the previous release's notes. Bump it in the same edit as the notes.
-local CHANGELOG_VERSION = "7.1.1"
+local CHANGELOG_VERSION = "7.2.0"
 
 -- The single source of truth for this release's notes: scripts/package.py reads
 -- this block straight out of this file and uploads it as the CurseForge
@@ -13,16 +13,20 @@ local CHANGELOG_VERSION = "7.1.1"
 -- Keep the lines hard-wrapped to about 60 characters, which is what fits the
 -- popup frame.
 local CHANGELOG_BODY = [[
-- Marked as compatible with retail patch 12.1.5.
-- The About tab now shows the version you have installed
-  instead of always saying 7.0.0.
-- Soundtrack now runs on WoW Forever. Copy your SoundtrackMusic
-  folder into the Forever AddOns folder to bring your music
-  library along.
-- Loot sounds no longer error on Forever, where the game no
-  longer offers the old way of looking up an item's quality.
-- The minimap button on Forever now sits centred in its ring
-  like it does on retail, instead of being offset to one side.
+- New Status/AFK event: plays while you are away and stops
+  when you come back.
+- The default track list now includes WoW Forever's music,
+  387 tracks under "forever", plus Midnight and other retail
+  tracks that were missing from it.
+- Default tracks that showed a length of 0:00 now show their
+  real length.
+- Druid Aquatic Form music now plays even when Travel Form
+  has no music assigned, and recognises the separate Aquatic
+  and Flight Forms on WoW Forever and Classic.
+- Aquatic Form music now takes over from Swimming music when
+  both have tracks.
+- Flight Form now shows under its own name on WoW Forever and
+  Classic instead of as a blank entry.
 ]]
 
 -- Headed with the version the notes are for rather than the version installed:
