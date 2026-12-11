@@ -6,6 +6,12 @@ local CURRENT_VERSION = C_AddOns.GetAddOnMetadata("Soundtrack", "Version")
 -- publish when this is not the version being uploaded, so a version bump cannot
 -- ship the previous release's notes. Bump it in the same edit as the notes.
 local CHANGELOG_VERSION = "7.3.0"
+-- Bump this whenever the notes below change and the version does not, and set it
+-- back to 1 with each new version. A player who has seen this version's notes sees
+-- the popup again when it goes up, so edited notes can be read without a version
+-- bump. scripts/package.py refuses to build while the notes differ from the last
+-- commit that changed this or CHANGELOG_VERSION.
+local CHANGELOG_REVISION = 1
 
 -- The single source of truth for this release's notes: scripts/package.py reads
 -- this block straight out of this file and uploads it as the CurseForge
@@ -34,9 +40,10 @@ local CHANGELOG_BODY = [[
 local CHANGELOG_TEXT = "What's new in " .. CHANGELOG_VERSION .. ":\n\n" .. CHANGELOG_BODY
 
 function Soundtrack.ChangelogDialog.CheckAndShow()
-    local lastSeen = SoundtrackAddon.db.global.LastSeenVersion or ""
-    if lastSeen ~= CURRENT_VERSION then
-        SoundtrackAddon.db.global.LastSeenVersion = CURRENT_VERSION
+    local global = SoundtrackAddon.db.global
+    if global.LastSeenVersion ~= CURRENT_VERSION or global.LastSeenChangelogRevision ~= CHANGELOG_REVISION then
+        global.LastSeenVersion = CURRENT_VERSION
+        global.LastSeenChangelogRevision = CHANGELOG_REVISION
         Soundtrack.ChangelogDialog.Open()
     end
 end

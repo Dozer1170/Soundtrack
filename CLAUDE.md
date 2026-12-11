@@ -57,6 +57,12 @@ rewrite both in one edit. `read_version` likewise requires every flavor's TOC to
 name the same version, since one zip carries them all. A `--changelog` that is
 blank or whitespace is rejected rather than uploaded as empty notes.
 
+`CHANGELOG_REVISION` lets the notes change without a version bump: the popup
+shows again to anyone who has seen this version's notes when it goes up. Bump it
+whenever the notes text changes, and set it back to 1 with each new version.
+Every `package.py` build (install included) refuses to run while the notes differ
+from the last commit that changed `CHANGELOG_VERSION` or `CHANGELOG_REVISION`.
+
 There is no `npm test`-style single-test filter — `src/Tests/TestRunner.lua` is a hand-rolled harness (no Busted/luaunit) that loads a fixed list of test files (see the `testFiles` table near the bottom of that file) and runs every function beginning with an uppercase letter inside each `Tests(...)` block. To run just one suite, temporarily trim that `testFiles` list, or add `os.exit()` after the suite of interest.
 
 `package.py --install` fully deletes and re-extracts the `Soundtrack` (and `BlizzardInterfaceCode`) folder under the target `Interface/Addons`, so it's safe/idempotent but will wipe anything hand-edited directly in the installed copy.

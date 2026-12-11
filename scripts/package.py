@@ -22,6 +22,10 @@ Options:
                             unless that file's CHANGELOG_VERSION is the version
                             being uploaded, so a bump cannot ship the previous
                             release's notes.
+
+Every build checks that the What's New notes have not changed since the last
+commit that bumped CHANGELOG_VERSION or CHANGELOG_REVISION, so edited notes
+always reach players who have already seen this version's popup.
     --skip-tests            Skip running the unit test suite.
     --skip-localization     Skip the localization consistency check.
 """
@@ -188,6 +192,57 @@ CHANGELOG_BODY_RE = re.compile(
     r"^local CHANGELOG_BODY = \[\[\n(.*?)^\]\]", re.DOTALL | re.MULTILINE)
 CHANGELOG_VERSION_RE = re.compile(
     r'^local CHANGELOG_VERSION = "([^"]*)"', re.MULTILINE)
+CHANGELOG_REVISION_RE = re.compile(
+    r'^local CHANGELOG_REVISION = (\d+)', re.MULTILINE)
+
+
+def changelog_stamp(source: str):
+    """Return (version, revision, body) from a ChangelogDialogUI.lua source."""
+    source = source.replace("\r\n", "\n")
+    version = CHANGELOG_VERSION_RE.search(source)
+    revision = CHANGELOG_REVISION_RE.search(source)
+    body = CHANGELOG_BODY_RE.search(source)
+    return (version and version.group(1), revision and int(revision.group(1)),
+            body and body.group(1).strip())
+
+
+def check_changelog_revision() -> None:
+    """Refuse to build when the notes changed but CHANGELOG_REVISION did not.
+
+    The popup only reappears for a player who has seen this version's notes
+    when the revision goes up, so notes edited without a bump would never be
+    seen. The notes are compared with the last commit that changed the version
+    or revision line; a bump still uncommitted counts.
+    """
+    current = changelog_stamp(CHANGELOG_FILE.read_text(encoding="utf-8"))
+    if current[1] is None:
+        sys.exit(f"ERROR: No CHANGELOG_REVISION = <number> line found in {CHANGELOG_FILE}.")
+
+    rel = CHANGELOG_FILE.relative_to(ROOT).as_posix()
+
+    def git(*args):
+        result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
+                                text=True, encoding="utf-8")
+        return result.stdout if result.returncode == 0 else None
+
+    head = git("show", f"HEAD:{rel}")
+    if head is None:
+        return  # not a git checkout: nothing to compare against
+    if changelog_stamp(head)[:2] != current[:2]:
+        return  # version or revision already bumped in the working copy
+
+    commit = (git("log", "-1", "--format=%H",
+                  "-G", "^local CHANGELOG_(VERSION|REVISION) = ", "--", rel) or "").strip()
+    stamped = git("show", f"{commit}:{rel}") if commit else None
+    if stamped is None:
+        return
+    if changelog_stamp(stamped)[2] != current[2]:
+        sys.exit(
+            f"ERROR: The What's New notes in {CHANGELOG_FILE.name} changed since "
+            f"revision {current[1]} of the {current[0]} notes ({commit[:7]}).\n"
+            f"Bump CHANGELOG_REVISION to {current[1] + 1} so players who have seen "
+            "them get the popup again."
+        )
 
 
 def read_changelog(version: str) -> str:
@@ -418,6 +473,9 @@ def main() -> None:
         print()
         if not ok:
             sys.exit("Packaging aborted: fix localization mismatches first.")
+
+    # --- What's New revision ---
+    check_changelog_revision()
 
     # --- Version & output path ---
     version = read_version()

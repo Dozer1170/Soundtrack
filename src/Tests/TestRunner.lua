@@ -939,6 +939,7 @@ local testFiles = {
   "UI/ProfilesTabUITests.lua",
   "UI/MovingTitleUITests.lua",
   "UI/SoundtrackNavigationTests.lua",
+  "UI/ChangelogDialogUITests.lua",
   "Encounters/BossPhaseEventsTests.lua",
   "Encounters/BossListTests.lua",
   "VersionEventsTests.lua",
