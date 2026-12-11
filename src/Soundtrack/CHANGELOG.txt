@@ -3,6 +3,7 @@
 - Boss music you've already set up is unchanged. Bosses not on the list are added the first time you fight them.
 - World bosses are listed under their continent, since the game's tables don't record their zone.
 - Listed instances start collapsed, and removing a listed boss or instance is remembered.
+- WoW Forever and Classic Era no longer list events they can't fire: Evoker, Death Knight form changes, flying mounts, LFG Complete, Mythic Plus, pet battles, and dances for races beyond the original eight. Classic Era also drops Achievement. WoW Forever adds dances for both Skyborne races.
 - Support for patch 12.1.7 (interface 120107).
 
 7.2.0

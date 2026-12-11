@@ -23,6 +23,9 @@ local CHANGELOG_BODY = [[
 - World bosses are listed under their continent.
 - Instances start collapsed. A boss or instance you remove
   stays off the list.
+- WoW Forever and Classic no longer list events their game
+  doesn't have, such as Evokers, flying mounts, Mythic+ and
+  pet battles. WoW Forever adds dances for both Skyborne.
 ]]
 
 -- Headed with the version the notes are for rather than the version installed:
