@@ -18,14 +18,11 @@ local CHANGELOG_BODY = [[
   bosses on retail, so you can pick music before you fight
   them. Retail, WoW Forever and Classic each have their own
   list, in your game's language.
-- Bosses use the names your fights already saved, so music
-  you assigned keeps playing. Bosses that aren't listed are
-  still added the first time you fight them.
+- Boss music you've already set up is unchanged. Bosses not
+  on the list are added the first time you fight them.
 - World bosses are listed under their continent.
 - Instances start collapsed. A boss or instance you remove
   stays off the list.
-- New /st checkbosses command compares the list with the
-  game's Encounter Journal.
 ]]
 
 -- Headed with the version the notes are for rather than the version installed:
