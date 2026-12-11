@@ -86,6 +86,7 @@ local function LoadSourceFile(filepath)
   end
   fn()
 end
+_G.LoadSourceFile = LoadSourceFile
 
 -- ---------------------------------------------------------------------
 -- Minimal test harness
@@ -407,6 +408,13 @@ local function SetWoWGlobals()
   _G.UnitOnTaxi = function(unit) return false end
   _G.IsMounted = function() return false end
   _G.IsFlying = function() return false end
+  _G.GetLocale = function() return "enUS" end
+  _G.GetBuildInfo = function() return "12.0.0", "1", "date", 120000 end
+  _G.InCombatLockdown = function() return false end
+  -- No Encounter Journal by default (Classic Era has none); BossList tests mock one
+  _G.EJ_GetNumTiers, _G.EJ_GetCurrentTier, _G.EJ_SelectTier = nil, nil, nil
+  _G.EJ_GetInstanceByIndex, _G.EJ_GetEncounterInfoByIndex = nil, nil
+  _G.EJ_SelectInstance, _G.EJ_GetEncounterInfo = nil, nil
   _G.GetRealZoneText = function() return "Zone" end
   _G.GetSubZoneText = function() return "SubZone" end
   _G.GetMinimapZoneText = function() return "Minimap" end
@@ -765,6 +773,7 @@ local function ResetState()
   LoadSourceFile("src/Soundtrack/Core/Auras/Auras.lua")
   LoadSourceFile("src/Soundtrack/Core/Battle/BattleEvents.lua")
   LoadSourceFile("src/Soundtrack/Core/Encounters/BossPhaseEvents.lua")
+  LoadSourceFile("src/Soundtrack/Core/Encounters/BossList.lua")
   LoadSourceFile("src/Soundtrack/Core/Dance/DanceEvents.lua")
   LoadSourceFile("src/Soundtrack/Core/MiscEvents/MiscEvents.lua")
 
@@ -931,6 +940,7 @@ local testFiles = {
   "UI/MovingTitleUITests.lua",
   "UI/SoundtrackNavigationTests.lua",
   "Encounters/BossPhaseEventsTests.lua",
+  "Encounters/BossListTests.lua",
   "Zones/ZoneEventsTests.lua",
 }
 

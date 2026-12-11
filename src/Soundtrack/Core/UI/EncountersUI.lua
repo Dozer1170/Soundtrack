@@ -2,7 +2,7 @@
     Soundtrack addon for World of Warcraft
 
     Encounters tab UI functions.
-    Encounter entries are auto-added when ENCOUNTER_START fires.
+    Known bosses come from BossList.lua; others are added when ENCOUNTER_START fires.
     Users assign tracks to encounters here and can remove entries they no longer need.
 ]]
 
@@ -16,6 +16,7 @@ function SoundtrackUI.OnRemoveEncounterButtonClick()
 		button1 = ACCEPT,
 		button2 = CANCEL,
 		OnAccept = function()
+			Soundtrack.BossList.Forget(SoundtrackUI.SelectedEvent)
 			Soundtrack.Events.DeleteEvent(ST_ENCOUNTER, SoundtrackUI.SelectedEvent, true)
 			SoundtrackUI.UpdateEventsUI()
 		end,

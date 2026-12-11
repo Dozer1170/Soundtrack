@@ -164,6 +164,9 @@ end
 
 local currentBattleTypeIndex = 0 -- Used to determine battle priorities and escalations
 local currentEncounterName = nil -- Set by ENCOUNTER_START, cleared by ENCOUNTER_END
+-- For a listed boss, the zone-named key it would have been saved under, whose
+-- music (or its instance's) still plays when the listed entry has none.
+local currentEncounterFallbackKey = nil
 
 -- Returns the instance name used to prefix encounter keys, e.g. "The Nexus" from
 -- the zone path "Instances/The Nexus/The Nexus Point". Returns nil outside instances.
@@ -217,13 +220,21 @@ function Soundtrack.BattleEvents.PlayEncounterEvent(fullKey)
 		fullKey = stageKey
 	end
 
-	local key = fullKey
-	while key do
-		if Soundtrack.Events.EventHasTracks(ST_ENCOUNTER, key) then
-			Soundtrack.PlayEvent(ST_ENCOUNTER, key)
-			return
+	local fallbackKey = currentEncounterFallbackKey
+	if fallbackKey and fullKey:sub(1, #currentEncounterName + 1) == currentEncounterName .. "/" then
+		-- A stage: its zone-named counterpart is the same stage under the old key
+		fallbackKey = fallbackKey .. fullKey:sub(#currentEncounterName + 1)
+	end
+
+	for _, startKey in ipairs({ fullKey, fallbackKey }) do
+		local key = startKey
+		while key do
+			if Soundtrack.Events.EventHasTracks(ST_ENCOUNTER, key) then
+				Soundtrack.PlayEvent(ST_ENCOUNTER, key)
+				return
+			end
+			key = key:match("^(.*)/[^/]*$")
 		end
-		key = key:match("^(.*)/[^/]*$")
 	end
 
 	Soundtrack.PlayEvent(ST_BATTLE, SOUNDTRACK_BOSS_BATTLE)
@@ -381,9 +392,18 @@ function Soundtrack.BattleEvents.OnEvent(_, event, ...)
 	elseif event == "ZONE_CHANGED_NEW_AREA" then
 		Soundtrack.Chat.TraceBattle("ZONE_CHANGED_NEW_AREA")
 	elseif event == "ENCOUNTER_START" then
-		local _, encounterName = ...
-		-- Build zone-prefixed key using only the instance name (e.g. "The Nexus/Anomalus" from path "Instances/The Nexus/The Nexus Point")
-		local fullKey = Soundtrack.BattleEvents.RegisterEncounterKey(encounterName)
+		local encounterId, encounterName = ...
+		local fullKey = Soundtrack.BossList.GetEncounterKey(encounterId)
+		currentEncounterFallbackKey = nil
+		if fullKey then
+			local zonePrefix = Soundtrack.BattleEvents.GetEncounterZonePrefix()
+			if zonePrefix and not IsNullOrEmpty(encounterName) then
+				currentEncounterFallbackKey = zonePrefix .. "/" .. encounterName
+			end
+		else
+			-- Not listed: save it under the instance name (e.g. "The Nexus/Anomalus" from path "Instances/The Nexus/The Nexus Point")
+			fullKey = Soundtrack.BattleEvents.RegisterEncounterKey(encounterName)
+		end
 		if not fullKey then
 			return
 		end
@@ -397,6 +417,7 @@ function Soundtrack.BattleEvents.OnEvent(_, event, ...)
 		local _, encounterName = ...
 		Soundtrack.Chat.TraceBattle("Encounter ended: " .. tostring(encounterName))
 		currentEncounterName = nil
+		currentEncounterFallbackKey = nil
 		Soundtrack.BossPhases.Reset()
 		StopCombatMusic()
 	end

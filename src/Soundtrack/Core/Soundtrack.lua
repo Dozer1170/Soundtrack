@@ -139,6 +139,7 @@ function SoundtrackAddon:PLAYER_ENTERING_WORLD()
 		Soundtrack.ZoneEvents.Initialize()
 		Soundtrack.BattleEvents.Initialize()
 		Soundtrack.BossPhases.Initialize()
+		Soundtrack.BossList.Register()
 		Soundtrack.Auras.Initialize()
 		Soundtrack.Misc.Initialize()
 		SoundtrackUI.RefreshShowingTab()
@@ -199,7 +200,8 @@ function Soundtrack.LoadTracks()
 	SoundtrackFrame_RefreshPlaybackControls()
 end
 
-function Soundtrack.AddEvent(tableName, eventName, _priority, _continuous, _soundEffect)
+-- Pass deferSort when adding many events at once, and call Soundtrack.SortEvents after.
+function Soundtrack.AddEvent(tableName, eventName, _priority, _continuous, _soundEffect, deferSort)
 	if IsNullOrEmpty(tableName) then
 		Soundtrack.Chat.Error("AddEvent: Nil table")
 		return
@@ -244,7 +246,9 @@ function Soundtrack.AddEvent(tableName, eventName, _priority, _continuous, _soun
 		}
 	end
 
-	Soundtrack.SortEvents(tableName)
+	if not deferSort then
+		Soundtrack.SortEvents(tableName)
+	end
 end
 
 function Soundtrack.RemoveEvent(tableName, eventName)
@@ -487,6 +491,8 @@ function Soundtrack.OnLoad(self)
 		if msg == "debug" then
 			SoundtrackAddon.db.profile.settings.Debug = not SoundtrackAddon.db.profile.settings.Debug
 			Soundtrack.Chat.InitDebugChatFrame()
+		elseif msg == "checkbosses" then
+			Soundtrack.BossList.Check()
 		elseif msg == "reset" then
 			SoundtrackFrame:ClearAllPoints()
 			SoundtrackFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)

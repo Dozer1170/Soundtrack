@@ -29,6 +29,11 @@ python3 scripts/checkLocalization.py
 # assignments reference them); --export reads a wow.export folder instead.
 python3 scripts/generateDefaultTracks.py --casclib path/to/libCascLib.dll
 
+# Regenerate the Encounters tab's built-in boss lists (Core/Encounters/BossData/)
+# for retail, Forever and Classic Era in every language, from the game tables
+# wago.tools exports. Cached under ~/.cache/soundtrack/wago/; --refresh re-downloads.
+python3 scripts/generateBossList.py
+
 # Build the distributable zip
 python3 scripts/package.py
 
