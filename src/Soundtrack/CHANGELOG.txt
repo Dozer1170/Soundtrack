@@ -1,3 +1,11 @@
+7.3.0
+- The Encounters tab lists every dungeon, raid and scenario boss for the client's version of the game (1,345 on retail including world bosses, 377 on WoW Forever, 306 on Classic Era), in the client's language, so music can be assigned before a boss is fought. Lists are generated from the game's own tables by scripts/generateBossList.py.
+- Fights find their boss by encounter ID, so names don't need to match. Music already assigned to a boss or instance saved under the zone's name keeps playing; unlisted bosses are still added when first fought.
+- World bosses are listed under their continent, since the game's tables don't record their zone.
+- Listed instances start collapsed, and removing a listed boss or instance is remembered.
+- New /st checkbosses command compares the list with the Encounter Journal and zone names.
+- Support for patch 12.1.7 (interface 120107).
+
 7.2.0
 - New Status/AFK event, played while the player is flagged AFK.
 - Default tracks are now generated straight from the game's CASC storage for retail and WoW Forever, adding 749 tracks: WoW Forever's 387 (under forever\) plus Midnight and other retail music missing from the old export. 13 tracks stuck at length 0 now have their real length.

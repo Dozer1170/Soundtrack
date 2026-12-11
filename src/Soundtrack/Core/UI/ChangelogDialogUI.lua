@@ -5,7 +5,7 @@ local CURRENT_VERSION = C_AddOns.GetAddOnMetadata("Soundtrack", "Version")
 -- The release the notes below were written for. scripts/package.py refuses to
 -- publish when this is not the version being uploaded, so a version bump cannot
 -- ship the previous release's notes. Bump it in the same edit as the notes.
-local CHANGELOG_VERSION = "7.2.0"
+local CHANGELOG_VERSION = "7.3.0"
 
 -- The single source of truth for this release's notes: scripts/package.py reads
 -- this block straight out of this file and uploads it as the CurseForge
@@ -13,20 +13,19 @@ local CHANGELOG_VERSION = "7.2.0"
 -- Keep the lines hard-wrapped to about 60 characters, which is what fits the
 -- popup frame.
 local CHANGELOG_BODY = [[
-- New Status/AFK event: plays while you are away and stops
-  when you come back.
-- The default track list now includes WoW Forever's music,
-  387 tracks under "forever", plus Midnight and other retail
-  tracks that were missing from it.
-- Default tracks that showed a length of 0:00 now show their
-  real length.
-- Druid Aquatic Form music now plays even when Travel Form
-  has no music assigned, and recognises the separate Aquatic
-  and Flight Forms on WoW Forever and Classic.
-- Aquatic Form music now takes over from Swimming music when
-  both have tracks.
-- Flight Form now shows under its own name on WoW Forever and
-  Classic instead of as a blank entry.
+- The Encounters tab now lists the bosses of every dungeon,
+  raid and scenario in your version of the game, plus world
+  bosses on retail, so you can pick music before you fight
+  them. Retail, WoW Forever and Classic each have their own
+  list, in your game's language.
+- Bosses use the names your fights already saved, so music
+  you assigned keeps playing. Bosses that aren't listed are
+  still added the first time you fight them.
+- World bosses are listed under their continent.
+- Instances start collapsed. A boss or instance you remove
+  stays off the list.
+- New /st checkbosses command compares the list with the
+  game's Encounter Journal.
 ]]
 
 -- Headed with the version the notes are for rather than the version installed:
