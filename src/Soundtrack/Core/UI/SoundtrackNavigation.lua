@@ -33,6 +33,16 @@ local activeNavId = "general"
 local navButtons = {}       -- all buttons keyed by id (parents and children)
 local expandedState = {}    -- tracks which parents are expanded, keyed by parent id
 local childButtons = {}     -- child buttons grouped by parent id for show/hide
+-- Neither WoW Forever nor Classic Era has pet battles
+if not IsModernRetail() then
+	for i, item in ipairs(NAV_ITEMS) do
+		if item.id == "petbattles" then
+			table.remove(NAV_ITEMS, i)
+			break
+		end
+	end
+end
+
 local sidebarFrameRef = nil -- stored reference for relayout
 local sectionHeaders = {}   -- section header FontStrings keyed by section name (for theme refresh)
 

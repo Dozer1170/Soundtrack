@@ -521,7 +521,7 @@ local function SetupSoundtrack()
   LoadSourceFile("src/Soundtrack/Core/Localization/SoundtrackLocalization.lua")
   LoadSourceFile("src/Soundtrack/Core/Localization/Localization.en.lua")
 
-  _G.IsRetail = true
+  LoadSourceFile("src/Soundtrack/Core/Retail.lua")
 
   _G.Soundtrack_Tracks = {}
   _G.PlayMusic = function(fileName) end
@@ -941,6 +941,7 @@ local testFiles = {
   "UI/SoundtrackNavigationTests.lua",
   "Encounters/BossPhaseEventsTests.lua",
   "Encounters/BossListTests.lua",
+  "VersionEventsTests.lua",
   "Zones/ZoneEventsTests.lua",
 }
 

@@ -76,7 +76,7 @@ local function OnDruidProwlEvent()
 end
 
 function Soundtrack.DruidEvents.Register()
-	if IsRetail then
+	if IsModernRetail() then
 		Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_TIGER_DASH, 252216, ST_BUFF_LVL, true, false)
 		Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_INCARNATION_TREE, 33891, ST_BUFF_LVL, true, false)
 		Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRUID_INCARNATION_BEAR, 102558, ST_BUFF_LVL, true, false)

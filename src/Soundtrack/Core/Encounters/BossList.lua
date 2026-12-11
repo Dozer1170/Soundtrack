@@ -32,9 +32,7 @@ function Soundtrack.BossList.GetForClient()
 	if not IsRetail then
 		return data.Classic
 	end
-	-- WoW Forever loads the Mainline files, so only its interface number tells it apart
-	local interface = select(4, GetBuildInfo())
-	if interface >= 16000 and interface < 20000 then
+	if IsWoWForever() then
 		return data.Forever
 	end
 	return data.Retail

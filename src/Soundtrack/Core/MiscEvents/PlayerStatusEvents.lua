@@ -188,9 +188,11 @@ function Soundtrack.PlayerStatusEvents.Register()
 	SoundtrackMiscDUMMY:RegisterEvent("TRAINER_SHOW")
 	SoundtrackMiscDUMMY:RegisterEvent("TRAINER_CLOSED")
 
-	if IsRetail then
+	if IsModernRetail() then
 		Soundtrack.Misc.RegisterBuffEvent(SOUNDTRACK_DRAGONRIDING_RACE, 369968, ST_BUFF_LVL, true, false)
+	end
 
+	if IsRetail then
 		Soundtrack.Misc.RegisterUpdateScript( -- Barbershop
 			SoundtrackMiscDUMMY,
 			SOUNDTRACK_BARBERSHOP,
@@ -341,81 +343,93 @@ function Soundtrack.PlayerStatusEvents.Register()
 		false
 	)
 
-	-- Thanks to sgtrama!
-	Soundtrack.Misc.RegisterEventScript( -- LFG Complete
-		SoundtrackMiscDUMMY,
-		SOUNDTRACK_LFG_COMPLETE,
-		"LFG_COMPLETION_REWARD",
-		ST_SFX_LVL,
-		false,
-		function()
-			Soundtrack.Misc.PlayEvent(SOUNDTRACK_LFG_COMPLETE)
-		end,
-		true
-	)
+	-- Neither WoW Forever nor Classic Era has a dungeon finder
+	if IsModernRetail() then
+		-- Thanks to sgtrama!
+		Soundtrack.Misc.RegisterEventScript( -- LFG Complete
+			SoundtrackMiscDUMMY,
+			SOUNDTRACK_LFG_COMPLETE,
+			"LFG_COMPLETION_REWARD",
+			ST_SFX_LVL,
+			false,
+			function()
+				Soundtrack.Misc.PlayEvent(SOUNDTRACK_LFG_COMPLETE)
+			end,
+			true
+		)
+	end
 
-	Soundtrack.Misc.RegisterEventScript( -- Achievement
-		SoundtrackMiscDUMMY,
-		SOUNDTRACK_ACHIEVEMENT,
-		"ACHIEVEMENT_EARNED",
-		ST_SFX_LVL,
-		false,
-		function()
-			Soundtrack.Misc.PlayEvent(SOUNDTRACK_ACHIEVEMENT)
-		end,
-		true
-	)
+	-- Classic Era has no achievements
+	if IsRetail then
+		Soundtrack.Misc.RegisterEventScript( -- Achievement
+			SoundtrackMiscDUMMY,
+			SOUNDTRACK_ACHIEVEMENT,
+			"ACHIEVEMENT_EARNED",
+			ST_SFX_LVL,
+			false,
+			function()
+				Soundtrack.Misc.PlayEvent(SOUNDTRACK_ACHIEVEMENT)
+			end,
+			true
+		)
+	end
 
-	Soundtrack.Misc.RegisterEventScript( -- Mythic Plus Start
-		SoundtrackMiscDUMMY,
-		SOUNDTRACK_MYTHIC_PLUS_START,
-		"CHALLENGE_MODE_START",
-		ST_SFX_LVL,
-		false,
-		function()
-			-- Starting a key is a moment that should have music, and most players
-			-- assign none of their own to it. With nothing to play here, the
-			-- dungeon's own music takes over instead of leaving the run silent --
-			-- a key start resets the instance without moving the player, so no
-			-- zone event brings it back on its own.
-			if Soundtrack.Events.EventHasTracks(ST_MISC, SOUNDTRACK_MYTHIC_PLUS_START) then
-				Soundtrack.Misc.PlayEvent(SOUNDTRACK_MYTHIC_PLUS_START)
-			else
-				Soundtrack.ZoneEvents.PlayZoneMusic()
-			end
-		end,
-		false
-	)
+	if IsModernRetail() then
+		Soundtrack.Misc.RegisterEventScript( -- Mythic Plus Start
+			SoundtrackMiscDUMMY,
+			SOUNDTRACK_MYTHIC_PLUS_START,
+			"CHALLENGE_MODE_START",
+			ST_SFX_LVL,
+			false,
+			function()
+				-- Starting a key is a moment that should have music, and most players
+				-- assign none of their own to it. With nothing to play here, the
+				-- dungeon's own music takes over instead of leaving the run silent --
+				-- a key start resets the instance without moving the player, so no
+				-- zone event brings it back on its own.
+				if Soundtrack.Events.EventHasTracks(ST_MISC, SOUNDTRACK_MYTHIC_PLUS_START) then
+					Soundtrack.Misc.PlayEvent(SOUNDTRACK_MYTHIC_PLUS_START)
+				else
+					Soundtrack.ZoneEvents.PlayZoneMusic()
+				end
+			end,
+			false
+		)
+	end
 
-	Soundtrack.Misc.RegisterEventScript( -- Mythic Plus Complete Timed
-		SoundtrackMiscDUMMY,
-		SOUNDTRACK_MYTHIC_PLUS_COMPLETE_TIMED,
-		"CHALLENGE_MODE_COMPLETED",
-		ST_SFX_LVL,
-		false,
-		function()
-			local info = C_ChallengeMode.GetChallengeCompletionInfo()
-			if info.onTime then
-				Soundtrack.Misc.PlayEvent(SOUNDTRACK_MYTHIC_PLUS_COMPLETE_TIMED)
-			end
-		end,
-		false
-	)
+	if IsModernRetail() then
+		Soundtrack.Misc.RegisterEventScript( -- Mythic Plus Complete Timed
+			SoundtrackMiscDUMMY,
+			SOUNDTRACK_MYTHIC_PLUS_COMPLETE_TIMED,
+			"CHALLENGE_MODE_COMPLETED",
+			ST_SFX_LVL,
+			false,
+			function()
+				local info = C_ChallengeMode.GetChallengeCompletionInfo()
+				if info.onTime then
+					Soundtrack.Misc.PlayEvent(SOUNDTRACK_MYTHIC_PLUS_COMPLETE_TIMED)
+				end
+			end,
+			false
+		)
+	end
 
-	Soundtrack.Misc.RegisterEventScript( -- Mythic Plus Complete Timed
-		SoundtrackMiscDUMMY,
-		SOUNDTRACK_MYTHIC_PLUS_COMPLETE_OVER_TIME,
-		"CHALLENGE_MODE_COMPLETED",
-		ST_SFX_LVL,
-		false,
-		function()
-			local info = C_ChallengeMode.GetChallengeCompletionInfo()
-			if not info.onTime then
-				Soundtrack.Misc.PlayEvent(SOUNDTRACK_MYTHIC_PLUS_COMPLETE_OVER_TIME)
-			end
-		end,
-		false
-	)
+	if IsModernRetail() then
+		Soundtrack.Misc.RegisterEventScript( -- Mythic Plus Complete Over Time
+			SoundtrackMiscDUMMY,
+			SOUNDTRACK_MYTHIC_PLUS_COMPLETE_OVER_TIME,
+			"CHALLENGE_MODE_COMPLETED",
+			ST_SFX_LVL,
+			false,
+			function()
+				local info = C_ChallengeMode.GetChallengeCompletionInfo()
+				if not info.onTime then
+					Soundtrack.Misc.PlayEvent(SOUNDTRACK_MYTHIC_PLUS_COMPLETE_OVER_TIME)
+				end
+			end,
+			false
+		)
+	end
 
 	hooksecurefunc("JumpOrAscendStart", OnJump)
 end

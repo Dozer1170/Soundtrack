@@ -144,6 +144,10 @@ function Soundtrack.PetBattleEvents.CheckPlayerTarget()
 end
 
 function Soundtrack.PetBattleEvents.Initialize()
+	-- Neither WoW Forever nor Classic Era has pet battles
+	if not IsModernRetail() then
+		return
+	end
 	Soundtrack.AddEvent(ST_PETBATTLES, SOUNDTRACK_PVP_DUEL, ST_NPC_LVL, true)
 	Soundtrack.AddEvent(ST_PETBATTLES, SOUNDTRACK_PETBATTLES_NAMEDNPCS, ST_NPC_LVL, true)
 	Soundtrack.AddEvent(ST_PETBATTLES, SOUNDTRACK_PETBATTLES_PLAYERS, ST_NPC_LVL, true)

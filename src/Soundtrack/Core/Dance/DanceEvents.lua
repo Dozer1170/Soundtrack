@@ -47,6 +47,19 @@ function Soundtrack.DanceEvents.Initialize()
 	Soundtrack.AddEvent(ST_DANCE, "Tauren female", ST_ONCE_LVL, false)
 	Soundtrack.AddEvent(ST_DANCE, "Troll male", ST_ONCE_LVL, false)
 	Soundtrack.AddEvent(ST_DANCE, "Troll female", ST_ONCE_LVL, false)
+
+	-- WoW Forever has the original eight races plus its own Skyborne, Classic Era
+	-- only the original eight
+	if IsWoWForever() then
+		Soundtrack.AddEvent(ST_DANCE, "High Order Skyborne male", ST_ONCE_LVL, false)
+		Soundtrack.AddEvent(ST_DANCE, "High Order Skyborne female", ST_ONCE_LVL, false)
+		Soundtrack.AddEvent(ST_DANCE, "Windshaper Skyborne male", ST_ONCE_LVL, false)
+		Soundtrack.AddEvent(ST_DANCE, "Windshaper Skyborne female", ST_ONCE_LVL, false)
+	end
+	if not IsModernRetail() then
+		return
+	end
+
 	Soundtrack.AddEvent(ST_DANCE, "Blood Elf male", ST_ONCE_LVL, false)
 	Soundtrack.AddEvent(ST_DANCE, "Blood Elf female", ST_ONCE_LVL, false)
 	Soundtrack.AddEvent(ST_DANCE, "Draenei male", ST_ONCE_LVL, false)
